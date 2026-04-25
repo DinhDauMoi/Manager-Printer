@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Máy In & Mực In</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-container" id="login-container">
+        <div class="login-box">
+            <div class="login-header">
+                <i class="fa-solid fa-print logo-icon" style="font-size: 40px; color: var(--primary);"></i>
+                <h2>PrintManager</h2>
+                <p>Đăng nhập để quản lý hệ thống</p>
+            </div>
+            <form id="login-form" onsubmit="event.preventDefault(); handleLogin();">
+                <div class="form-group">
+                    <label>Mật khẩu truy cập</label>
+                    <input type="password" id="login-password" class="input-field" placeholder="Nhập mật khẩu..." required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Đăng nhập</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="app-container" id="app-container" style="display: none;">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="fa-solid fa-print logo-icon"></i>
+                <h2>PrintManager</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-target="dashboard"><i class="fa-solid fa-house"></i> Trang chủ</a>
+                <a href="#" class="nav-item" data-target="muc-in"><i class="fa-solid fa-tint"></i> Quản lý Mực in</a>
+                <a href="#" class="nav-item" data-target="may-in"><i class="fa-solid fa-print"></i> Quản lý Máy in</a>
+                <a href="#" class="nav-item" data-target="kho"><i class="fa-solid fa-warehouse"></i> Quản lý Kho</a>
+                <a href="#" class="nav-item" data-target="bao-cao"><i class="fa-solid fa-chart-bar"></i> Báo cáo</a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="connection-status">
+                    <span id="status-dot" class="status-dot offline"></span>
+                    <span id="status-text">Đang kết nối...</span>
+                </div>
+                <button class="btn btn-outline" style="width: 100%; margin-top: 15px; border-color: rgba(255,255,255,0.2); color: #adb5bd;" onclick="handleLogout()">
+                    <i class="fa-solid fa-right-from-bracket"></i> Đăng xuất
+                </button>
+            </div>
+        </aside>
+
+        <!-- Sidebar overlay for mobile -->
+        <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-header">
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <button class="btn btn-outline btn-menu" id="btn-menu" style="display:none;"><i class="fa-solid fa-bars"></i></button>
+                    <h1 id="page-title">Trang chủ</h1>
+                </div>
+                <div class="header-actions">
+                    <button id="btn-refresh" class="btn btn-outline"><i class="fa-solid fa-rotate-right"></i> Tải lại dữ liệu</button>
+                    <button id="btn-clear-data" class="btn btn-danger"><i class="fa-solid fa-trash"></i> Xóa dữ liệu</button>
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+                <!-- Dashboard View -->
+                <section id="dashboard" class="view-section active">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon info"><i class="fa-solid fa-tint"></i></div>
+                            <div class="stat-details">
+                                <h3>Số lần bơm mực (hôm nay)</h3>
+                                <p id="stat-bom-muc">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon warning"><i class="fa-solid fa-wrench"></i></div>
+                            <div class="stat-details">
+                                <h3>Số máy in hỏng (hôm nay)</h3>
+                                <p id="stat-may-hong">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Filters -->
+                    <div class="filter-bar">
+                        <input type="text" id="dash-search" class="input-field" placeholder="🔍 Tìm mã mực/máy in..." oninput="renderDashboard()">
+                        <select id="dash-kho-filter" class="input-field" onchange="renderDashboard()"><option value="">Tất cả kho</option></select>
+                    </div>
+                    <div class="dashboard-tables">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Máy in báo hỏng hôm nay</h3>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table" id="table-dash-may-in">
+                                    <thead><tr><th>Máy in</th><th>Kho</th><th>Bao lụa</th><th>Rulo</th><th>Bảo trì</th><th>Ghi chú</th><th>Thao tác</th></tr></thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Mực in bơm hôm nay</h3>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table" id="table-dash-muc-in">
+                                    <thead><tr><th>Mực in</th><th>Kho</th><th>Tình trạng</th><th>Drum</th><th>Ghi chú</th><th>Thao tác</th></tr></thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Quản lý Mực in View -->
+                <section id="muc-in" class="view-section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Danh sách Mực in</h3>
+                            <button class="btn btn-primary" onclick="openModal('modal-muc-in')"><i class="fa-solid fa-plus"></i> Thêm Mực in</button>
+                        </div>
+                        <div class="filter-bar">
+                            <input type="text" id="muc-search" class="input-field" placeholder="🔍 Tìm mã mực in..." oninput="renderMucIn()">
+                            <select id="muc-kho-filter" class="input-field" onchange="renderMucIn()"><option value="">Tất cả kho</option></select>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table" id="table-muc-in">
+                                <thead><tr><th>Mã mực in</th><th>Kho</th><th>Trạng thái</th><th>Ghi chú</th><th>Thao tác</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Quản lý Máy in View -->
+                <section id="may-in" class="view-section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Danh sách Máy in</h3>
+                            <button class="btn btn-primary" onclick="openModal('modal-may-in')"><i class="fa-solid fa-plus"></i> Thêm Máy in</button>
+                        </div>
+                        <div class="filter-bar">
+                            <input type="text" id="may-search" class="input-field" placeholder="🔍 Tìm mã máy in..." oninput="renderMayIn()">
+                            <select id="may-kho-filter" class="input-field" onchange="renderMayIn()"><option value="">Tất cả kho</option></select>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table" id="table-may-in">
+                                <thead><tr><th>Mã máy in</th><th>Kho</th><th>Trạng thái</th><th>Ghi chú</th><th>Thao tác</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Quản lý Kho View -->
+                <section id="kho" class="view-section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Danh sách Kho</h3>
+                            <button class="btn btn-primary" onclick="openModal('modal-kho')"><i class="fa-solid fa-plus"></i> Thêm Kho</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table" id="table-kho">
+                                <thead><tr><th>Tên Kho</th><th>Thao tác</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Báo Cáo View -->
+                <section id="bao-cao" class="view-section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Báo Cáo Hôm Nay</h3>
+                            <div style="display:flex; gap:10px;">
+                                <input type="number" id="bc-so-luong" class="input-field" placeholder="Số lượng bình mực nhập">
+                                <button class="btn btn-primary" id="btn-save-sl">Lưu SL</button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <p>Số lượng bình mực nhập: <strong id="lbl-so-luong-muc">0</strong></p>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-top: 20px;">
+                        <div class="card-header">
+                            <h3>Thống Kê Theo Ngày</h3>
+                            <div style="display:flex; gap:10px; align-items: center;">
+                                <label for="stat-date" style="white-space: nowrap; font-weight: 500;">Chọn ngày:</label>
+                                <input type="date" id="stat-date" class="input-field">
+                                <select id="stat-kho-filter" class="input-field" onchange="renderStatByDate()"><option value="">Tất cả kho</option></select>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="stats-grid" style="margin-bottom: 20px;">
+                                <div class="stat-card">
+                                    <div class="stat-icon info"><i class="fa-solid fa-tint"></i></div>
+                                    <div class="stat-details">
+                                        <h3>Mực in (bơm/hỏng)</h3>
+                                        <p id="stat-date-muc">0</p>
+                                    </div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-icon warning"><i class="fa-solid fa-wrench"></i></div>
+                                    <div class="stat-details">
+                                        <h3>Máy in (báo hỏng)</h3>
+                                        <p id="stat-date-may">0</p>
+                                    </div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-icon success"><i class="fa-solid fa-box-open"></i></div>
+                                    <div class="stat-details">
+                                        <h3>Số bình mực nhập</h3>
+                                        <p id="stat-date-nhap-muc">0</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="dashboard-tables">
+                                <div class="card" style="box-shadow: none; border: 1px solid var(--border-color);">
+                                    <div class="card-header">
+                                        <h3>Chi tiết Mực in</h3>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table class="table" id="table-stat-muc">
+                                            <thead><tr><th>Mực in</th><th>Kho</th><th>Drum</th><th>Ghi chú</th></tr></thead>
+                                            <tbody></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="card" style="box-shadow: none; border: 1px solid var(--border-color);">
+                                    <div class="card-header">
+                                        <h3>Chi tiết Máy in</h3>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table class="table" id="table-stat-may">
+                                            <thead><tr><th>Máy in</th><th>Kho</th><th>Bao lụa</th><th>Rulo</th><th>Bảo trì</th><th>Ghi chú</th></tr></thead>
+                                            <tbody></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal-kho" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('modal-kho')">&times;</span>
+            <h2 id="modal-kho-title">Thêm Kho</h2>
+            <form id="form-kho" onsubmit="event.preventDefault(); submitKho();">
+                <input type="hidden" id="kho-id">
+                <div class="form-group">
+                    <label>Tên Kho</label>
+                    <input type="text" id="kho-ten" required class="input-field">
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Lưu</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-muc-in" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('modal-muc-in')">&times;</span>
+            <h2 id="modal-muc-title">Thêm Mực In</h2>
+            <form id="form-muc-in" onsubmit="event.preventDefault(); submitMucIn();">
+                <input type="hidden" id="muc-old-id">
+                <input type="hidden" id="muc-old-kho">
+                <div class="form-group">
+                    <label>Mã Mực In</label>
+                    <input type="text" id="muc-id" required class="input-field">
+                </div>
+                <div class="form-group">
+                    <label>Kho</label>
+                    <select id="muc-kho" required class="input-field"></select>
+                </div>
+                <div class="form-group">
+                    <label>Ghi chú</label>
+                    <input type="text" id="muc-ghi-chu" class="input-field">
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Lưu</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-may-in" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('modal-may-in')">&times;</span>
+            <h2 id="modal-may-title">Thêm Máy In</h2>
+            <form id="form-may-in" onsubmit="event.preventDefault(); submitMayIn();">
+                <input type="hidden" id="may-old-id">
+                <input type="hidden" id="may-old-kho">
+                <div class="form-group">
+                    <label>Mã Máy In</label>
+                    <input type="text" id="may-id" required class="input-field">
+                </div>
+                <div class="form-group">
+                    <label>Kho</label>
+                    <select id="may-kho" required class="input-field"></select>
+                </div>
+                <div class="form-group">
+                    <label>Ghi chú</label>
+                    <input type="text" id="may-ghi-chu" class="input-field">
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Lưu</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- History Modal -->
+    <div class="modal" id="modal-history">
+        <div class="modal-content modal-wide">
+            <div class="modal-header">
+                <h3 id="history-title">Lịch sử sửa chữa</h3>
+                <span class="modal-close" onclick="closeModal('modal-history')">&times;</span>
+            </div>
+            <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                <table class="table" id="table-history">
+                    <thead id="history-thead"></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading" class="loading-overlay">
+        <div class="spinner"></div>
+        <p>Đang tải dữ liệu...</p>
+    </div>
+
+    <!-- Toast notification -->
+    <div class="toast" id="toast"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
