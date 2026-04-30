@@ -222,13 +222,15 @@ function renderGroupedRows(data, renderRowFn, colspan) {
 
     let html = '';
     let currentKho = null;
+    let rowNum = 0;
 
     data.forEach(item => {
         if (item.kho !== currentKho) {
             currentKho = item.kho;
             html += `<tr class="table-group-header"><td colspan="${colspan}">🏢 ${getKhoName(currentKho)}</td></tr>`;
         }
-        html += renderRowFn(item);
+        rowNum++;
+        html += renderRowFn(item, rowNum);
     });
 
     return html;
@@ -236,8 +238,9 @@ function renderGroupedRows(data, renderRowFn, colspan) {
 
 function renderKho() {
     const tbody = document.querySelector('#table-kho tbody');
-    tbody.innerHTML = appData.kho.map(k => `
+    tbody.innerHTML = appData.kho.map((k, i) => `
         <tr>
+            <td>${i + 1}</td>
             <td>${k.ten_kho}</td>
             <td>
                 <button class="btn btn-sm btn-outline" onclick="editKho('${k.id}', '${k.ten_kho}')"><i class="fa-solid fa-pen"></i></button>
@@ -258,8 +261,9 @@ function renderMucIn() {
     });
 
     const tbody = document.querySelector('#table-muc-in tbody');
-    tbody.innerHTML = renderGroupedRows(filteredData, m => `
+    tbody.innerHTML = renderGroupedRows(filteredData, (m, stt) => `
         <tr>
+            <td>${stt}</td>
             <td><strong>${m.id_muc_in}</strong></td>
             <td>${getKhoName(m.kho)}</td>
             <td>
@@ -276,7 +280,7 @@ function renderMucIn() {
                 <button class="btn btn-sm btn-danger" onclick="deleteMucIn('${m.id_muc_in}', '${m.kho}')"><i class="fa-solid fa-trash"></i></button>
             </td>
         </tr>
-    `, 5);
+    `, 6);
 }
 
 function renderMayIn() {
@@ -290,8 +294,9 @@ function renderMayIn() {
     });
 
     const tbody = document.querySelector('#table-may-in tbody');
-    tbody.innerHTML = renderGroupedRows(filteredData, m => `
+    tbody.innerHTML = renderGroupedRows(filteredData, (m, stt) => `
         <tr>
+            <td>${stt}</td>
             <td><strong>${m.id_may_in}</strong></td>
             <td>${getKhoName(m.kho)}</td>
             <td>
@@ -308,7 +313,7 @@ function renderMayIn() {
                 <button class="btn btn-sm btn-danger" onclick="deleteMayIn('${m.id_may_in}', '${m.kho}')"><i class="fa-solid fa-trash"></i></button>
             </td>
         </tr>
-    `, 5);
+    `, 6);
 }
 
 function renderDashboard() {
@@ -336,8 +341,9 @@ function renderDashboard() {
     });
 
     const tMay = document.querySelector('#table-dash-may-in tbody');
-    tMay.innerHTML = renderGroupedRows(may_hong_today, m => `
+    tMay.innerHTML = renderGroupedRows(may_hong_today, (m, stt) => `
         <tr>
+            <td>${stt}</td>
             <td>${m.id_may_in_sua}</td>
             <td>${getKhoName(m.kho)}</td>
             <td>
@@ -364,11 +370,12 @@ function renderDashboard() {
                 <button class="btn btn-sm btn-danger" onclick="removeMayBaoSua('${m.id_may_in_sua}', '${m.kho}')" title="Xóa"><i class="fa-solid fa-trash"></i></button>
             </td>
         </tr>
-    `, 7);
+    `, 8);
 
     const tMuc = document.querySelector('#table-dash-muc-in tbody');
-    tMuc.innerHTML = renderGroupedRows(muc_bom_today, m => `
+    tMuc.innerHTML = renderGroupedRows(muc_bom_today, (m, stt) => `
         <tr>
+            <td>${stt}</td>
             <td>${m.id_muc_in_sua}</td>
             <td>${getKhoName(m.kho)}</td>
             <td>
@@ -389,7 +396,7 @@ function renderDashboard() {
                 <button class="btn btn-sm btn-danger" onclick="removeMucBom('${m.id_muc_in_sua}', '${m.kho}')" title="Xóa"><i class="fa-solid fa-trash"></i></button>
             </td>
         </tr>
-    `, 6);
+    `, 7);
 }
 
 function renderBaoCao() {
@@ -426,8 +433,9 @@ function renderStatByDate() {
     document.getElementById('stat-date-nhap-muc').innerText = report ? report.so_luong : '0';
 
     const tMay = document.querySelector('#table-stat-may tbody');
-    tMay.innerHTML = renderGroupedRows(may_hong, m => `
+    tMay.innerHTML = renderGroupedRows(may_hong, (m, stt) => `
         <tr>
+            <td>${stt}</td>
             <td>${m.id_may_in_sua}</td>
             <td>${getKhoName(m.kho)}</td>
             <td><span class="badge ${m.thay_bao_lua ? 'badge-success' : 'badge-danger'}">${m.thay_bao_lua ? '✅ Đã thay' : '❌ Chưa'}</span></td>
@@ -435,17 +443,18 @@ function renderStatByDate() {
             <td><span class="badge ${m.bao_tri ? 'badge-success' : 'badge-danger'}">${m.bao_tri ? '✅ Đã bảo trì' : '❌ Chưa'}</span></td>
             <td><small>${m.ghi_chu || ''}</small></td>
         </tr>
-    `, 6);
+    `, 7);
 
     const tMuc = document.querySelector('#table-stat-muc tbody');
-    tMuc.innerHTML = renderGroupedRows(muc_bom, m => `
+    tMuc.innerHTML = renderGroupedRows(muc_bom, (m, stt) => `
         <tr>
+            <td>${stt}</td>
             <td>${m.id_muc_in_sua}</td>
             <td>${getKhoName(m.kho)}</td>
             <td><span class="badge ${m.thay_drum ? 'badge-success' : 'badge-danger'}">${m.thay_drum ? '✅ Đã thay' : '❌ Chưa'}</span></td>
             <td><small>${m.ghi_chu || ''}</small></td>
         </tr>
-    `, 4);
+    `, 5);
 }
 
 // Attach event listener for date picker
@@ -665,14 +674,15 @@ window.showHistoryMuc = (id) => {
         .sort((a, b) => (toDateStr(b.ngay_bom_muc) || '').localeCompare(toDateStr(a.ngay_bom_muc) || ''));
 
     document.getElementById('history-title').innerText = 'Lịch sử sửa chữa - Mực in ' + id;
-    document.getElementById('history-thead').innerHTML = '<tr><th>Ngày</th><th>Kho</th><th>Tình trạng</th><th>Drum</th><th>Ghi chú</th></tr>';
+    document.getElementById('history-thead').innerHTML = '<tr><th>STT</th><th>Ngày</th><th>Kho</th><th>Tình trạng</th><th>Drum</th><th>Ghi chú</th></tr>';
 
     const tbody = document.querySelector('#table-history tbody');
     if (records.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Chưa có lịch sử</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Chưa có lịch sử</td></tr>';
     } else {
-        tbody.innerHTML = records.map(m => `
+        tbody.innerHTML = records.map((m, i) => `
             <tr>
+                <td>${i + 1}</td>
                 <td>${toDateStr(m.ngay_bom_muc) || '—'}</td>
                 <td>${getKhoName(m.kho)}</td>
                 <td><span class="badge ${m.tinh_trang_muc == 1 ? 'badge-success' : 'badge-danger'}">${m.tinh_trang_muc == 1 ? 'Còn mực' : 'Hết mực'}</span></td>
@@ -690,14 +700,15 @@ window.showHistoryMay = (id) => {
         .sort((a, b) => (toDateStr(b.ngay_bao_hong) || '').localeCompare(toDateStr(a.ngay_bao_hong) || ''));
 
     document.getElementById('history-title').innerText = 'Lịch sử sửa chữa - Máy in ' + id;
-    document.getElementById('history-thead').innerHTML = '<tr><th>Ngày</th><th>Kho</th><th>Bao lụa</th><th>Rulo</th><th>Bảo trì</th><th>Ghi chú</th></tr>';
+    document.getElementById('history-thead').innerHTML = '<tr><th>STT</th><th>Ngày</th><th>Kho</th><th>Bao lụa</th><th>Rulo</th><th>Bảo trì</th><th>Ghi chú</th></tr>';
 
     const tbody = document.querySelector('#table-history tbody');
     if (records.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Chưa có lịch sử</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Chưa có lịch sử</td></tr>';
     } else {
-        tbody.innerHTML = records.map(m => `
+        tbody.innerHTML = records.map((m, i) => `
             <tr>
+                <td>${i + 1}</td>
                 <td>${toDateStr(m.ngay_bao_hong) || '—'}</td>
                 <td>${getKhoName(m.kho)}</td>
                 <td><span class="badge ${m.thay_bao_lua ? 'badge-success' : 'badge-danger'}">${m.thay_bao_lua ? '✅ Đã thay' : '❌ Chưa'}</span></td>

@@ -1,0 +1,32 @@
+{
+  "rules": [
+    {
+      "id": "AUTH-001",
+      "category": "Authentication",
+      "description": "Login password is '220102171102' or 'admin' (both accepted for convenience)",
+      "source": "script.js:176",
+      "created": "2026-04-26"
+    },
+    {
+      "id": "AUTH-002",
+      "category": "Authentication",
+      "description": "Auth state stored in localStorage key 'printManagerAuth' with value 'true'",
+      "source": "script.js:163,177",
+      "created": "2026-04-26"
+    },
+    {
+      "id": "AUTH-003",
+      "category": "Authentication",
+      "description": "Delete data (xoa_du_lieu) action requires password '220102171102' validated server-side in Apps Script",
+      "source": "apps_script_code.js:74, script.js:31",
+      "created": "2026-04-26"
+    },
+    {
+      "id": "DATA-001",
+      "category": "Data",
+      "description": "Numeric IDs are auto-padded to 3 digits (e.g. 1 → '001', 10 → '010')",
+      "source": "apps_script_code.js:136-142",
+      "created": "2026-04-26"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "date": "2026-04-26",
+      "description": "Documented login/authentication feature and full system architecture into .agents/memory/",
+      "files": [],
+      "type": "documentation"
+    }
+  ]
+}

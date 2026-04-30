@@ -526,6 +526,9 @@ body {
     background: var(--danger);
 }
 
+/* Success stat icon variant */
+.stat-icon.success { background: rgba(76, 201, 240, 0.1); color: #4cc9f0; }
+
 /* ===== RESPONSIVE ===== */
 
 /* Tablet */
@@ -536,91 +539,163 @@ body {
         top: 0;
         height: 100vh;
         width: 260px;
-        transition: left 0.3s ease;
+        transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         z-index: 200;
+        background: var(--glass-bg);
+        backdrop-filter: blur(20px);
     }
     .sidebar.open { left: 0; }
     .sidebar-overlay {
         position: fixed;
         inset: 0;
         background: rgba(0,0,0,0.5);
+        backdrop-filter: blur(2px);
         z-index: 199;
         display: none;
+        transition: opacity 0.3s ease;
     }
     .sidebar-overlay.active { display: block; }
     .main-content {
         margin-left: 0 !important;
         width: 100% !important;
     }
-    .top-bar {
-        padding: 12px 16px;
+    .top-header {
+        padding: 16px 20px;
+    }
+    .content-wrapper {
+        padding: 20px;
     }
     .stats-grid {
-        grid-template-columns: 1fr 1fr !important;
-        gap: 10px !important;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
     }
     .dashboard-tables {
-        grid-template-columns: 1fr !important;
+        grid-template-columns: 1fr;
+    }
+    .header-actions {
+        gap: 8px;
+    }
+    .header-actions .btn {
+        padding: 8px 14px;
+        font-size: 0.82rem;
     }
 }
 
 /* Mobile */
 @media (max-width: 600px) {
-    .top-bar {
+    .top-header {
+        padding: 12px 16px;
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+    }
+    .top-header h1 {
+        font-size: 1.1rem;
+    }
+    .header-actions {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+    .header-actions .btn {
+        flex: 1;
+        min-width: 0;
+        justify-content: center;
         padding: 10px 12px;
+        font-size: 0.82rem;
     }
-    .top-bar h1 {
-        font-size: 1rem;
-    }
-    .main-content {
-        padding: 10px !important;
+    .content-wrapper {
+        padding: 12px;
     }
     .card {
-        padding: 12px;
-        border-radius: 10px;
+        border-radius: 12px;
     }
     .card-header {
+        padding: 14px 16px;
+        flex-direction: column;
+        gap: 10px;
+        align-items: stretch;
+    }
+    .card-header .btn {
+        width: 100%;
+        justify-content: center;
+    }
+    .card-header > div {
         flex-direction: column;
         gap: 8px;
-        align-items: flex-start !important;
+        width: 100%;
+    }
+    .card-body {
+        padding: 16px;
     }
     .stats-grid {
-        grid-template-columns: 1fr !important;
-        gap: 8px !important;
+        grid-template-columns: 1fr;
+        gap: 10px;
     }
     .stat-card {
-        padding: 12px !important;
+        padding: 16px;
+    }
+    .stat-icon {
+        width: 44px;
+        height: 44px;
+        font-size: 18px;
+    }
+    .stat-details h3 {
+        font-size: 0.8rem;
+    }
+    .stat-details p {
+        font-size: 1.4rem;
+    }
+    /* Filter bar stacking */
+    .filter-bar {
+        flex-direction: column;
+        gap: 8px;
+    }
+    .filter-bar .input-field {
+        max-width: 100%;
+        width: 100%;
+    }
+    /* Dashboard tables */
+    .dashboard-tables {
+        grid-template-columns: 1fr;
+        gap: 16px;
     }
     /* Modal full-width on mobile */
     .modal-content {
-        width: 98% !important;
-        max-width: 100% !important;
-        padding: 16px;
-        border-radius: 12px;
+        width: 95%;
+        max-width: 100%;
+        padding: 20px;
+        border-radius: 14px;
         max-height: 90vh;
         overflow-y: auto;
+        margin: 0 auto;
     }
     .modal-content.modal-wide {
-        width: 98% !important;
-        max-width: 100% !important;
+        width: 95%;
+        max-width: 100%;
+    }
+    .modal-content h2 {
+        font-size: 1.1rem;
+        padding-right: 30px;
     }
     /* Table improvements for mobile */
     .table {
         font-size: 0.8rem;
     }
     .table th, .table td {
-        padding: 6px 8px;
+        padding: 8px 10px;
         white-space: nowrap;
     }
     .table-responsive {
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
+        border-radius: 8px;
     }
     /* Bigger touch targets */
     .btn-sm {
-        min-width: 34px;
-        min-height: 34px;
+        min-width: 36px;
+        min-height: 36px;
         font-size: 0.8rem;
+        padding: 8px 10px;
     }
     .badge {
         padding: 5px 8px;
@@ -629,10 +704,78 @@ body {
     /* Form inputs */
     .input-field, select {
         font-size: 16px !important; /* Prevents iOS zoom */
+        padding: 12px 14px;
     }
     /* Nav items */
     .nav-item {
-        padding: 10px 16px;
+        padding: 12px 16px;
         font-size: 0.9rem;
+    }
+    /* Login box */
+    .login-box {
+        padding: 28px 20px;
+        border-radius: 14px;
+    }
+    .login-header h2 {
+        font-size: 20px;
+    }
+    /* Báo cáo section specifics */
+    #bao-cao .card-header > div {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: 100%;
+    }
+    #bao-cao .card-header label {
+        white-space: normal;
+    }
+    #bao-cao .card-header .input-field,
+    #bao-cao .card-header .btn {
+        width: 100%;
+    }
+    /* Connection status */
+    .connection-status {
+        font-size: 13px;
+        padding: 10px 12px;
+    }
+    .sidebar-footer {
+        padding: 16px;
+    }
+    .sidebar-footer .btn {
+        padding: 10px 16px;
+    }
+}
+
+/* Small mobile */
+@media (max-width: 380px) {
+    .top-header h1 {
+        font-size: 1rem;
+    }
+    .stat-card {
+        padding: 12px;
+        gap: 14px;
+    }
+    .stat-icon {
+        width: 38px;
+        height: 38px;
+        font-size: 16px;
+    }
+    .stat-details p {
+        font-size: 1.2rem;
+    }
+    .table th, .table td {
+        padding: 6px 8px;
+        font-size: 0.75rem;
+    }
+    .btn-sm {
+        min-width: 32px;
+        min-height: 32px;
+        padding: 6px 8px;
+    }
+    .card-header {
+        padding: 12px 14px;
+    }
+    .content-wrapper {
+        padding: 8px;
     }
 }
