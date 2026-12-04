@@ -2,7 +2,7 @@
 let appData = {
     kho: [], muc_in: [], may_in: [], sua_muc_in: [], sua_may_in: [], bao_cao: []
 };
-let API_URL = 'https://script.google.com/macros/s/AKfycbwLmPIr6bnZTxklHODpAa_UForVAJPCKsDZAq817C5HAN6eYr2vBpKzy7Llr_bemfcpsA/exec';
+let API_URL = 'https://script.google.com/macros/s/AKfycbzmjQvnEz1c6a3naffg1m8Jy2VqgPSWPCD3bnLSAxAB_-VWQE-Ujs7RGpSAHg4JazEzHg/exec';
 
 // DOM Elements
 const loading = document.getElementById('loading');
