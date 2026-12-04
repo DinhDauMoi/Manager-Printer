@@ -7,7 +7,7 @@ function getSheetSafe(name) {
   if (!sheet) {
     sheet = ss.insertSheet(name);
     if (name === 'kho') sheet.appendRow(['id', 'ten_kho']);
-    if (name === 'muc_in') sheet.appendRow(['id_muc_in', 'kho', 'trang_thai', 'ghi_chu']);
+    if (name === 'muc_in') sheet.appendRow(['id_muc_in', 'kho', 'trang_thai', 'ghi_chu', 'loai_muc']);
     if (name === 'may_in') sheet.appendRow(['id_may_in', 'kho', 'trang_thai', 'ghi_chu']);
     if (name === 'sua_muc_in') sheet.appendRow(['id_muc_in_sua', 'kho', 'ngay_bom_muc', 'tinh_trang_muc', 'thay_drum', 'ghi_chu']);
     if (name === 'sua_may_in') sheet.appendRow(['id_may_in_sua', 'kho', 'ngay_bao_hong', 'thay_bao_lua', 'thay_rulo', 'bao_tri', 'ghi_chu']);
@@ -35,9 +35,9 @@ function doPost(e) {
     } else if (action === 'xoa_kho') {
       result.data = xoaKho(data.id);
     } else if (action === 'them_muc_in') {
-      result.data = themMucIn(data.id_muc_in, data.kho, data.ghi_chu);
+      result.data = themMucIn(data.id_muc_in, data.kho, data.ghi_chu, data.loai_muc);
     } else if (action === 'cap_nhat_muc_in') {
-      result.data = capNhatMucIn(data.old_id_muc_in, data.old_kho, data.kho, data.ghi_chu);
+      result.data = capNhatMucIn(data.old_id_muc_in, data.old_kho, data.kho, data.ghi_chu, data.loai_muc);
     } else if (action === 'trang_thai_muc_in') {
       result.data = trangThaiMucIn(data.id_muc_in, data.kho, data.trang_thai);
     } else if (action === 'xoa_muc_in') {
@@ -189,21 +189,29 @@ function xoaKho(id) {
   sheet.deleteRow(index);
 }
 
-function themMucIn(id_muc_in, kho, ghi_chu) {
+// Đảm bảo sheet muc_in cũ (tạo trước khi có cột loai_muc) cũng có header cột 5.
+function ensureLoaiMucHeader_(sheet) {
+  if (sheet.getRange(1, 5).getValue() !== 'loai_muc') sheet.getRange(1, 5).setValue('loai_muc');
+}
+
+function themMucIn(id_muc_in, kho, ghi_chu, loai_muc) {
   id_muc_in = padId(id_muc_in);
   const sheet = getSheetSafe('muc_in');
   if (findRowIndex(sheet, r => String(r.id_muc_in) == String(id_muc_in)) !== -1) throw new Error("Mã mực in " + id_muc_in + " đã tồn tại");
-  sheet.appendRow([id_muc_in, kho, 0, ghi_chu || ""]);
+  ensureLoaiMucHeader_(sheet);
+  sheet.appendRow([id_muc_in, kho, 0, ghi_chu || "", loai_muc || "6230"]);
 }
 
-function capNhatMucIn(old_id, old_kho, new_kho, ghi_chu) {
+function capNhatMucIn(old_id, old_kho, new_kho, ghi_chu, loai_muc) {
   old_id = padId(old_id);
   const sheet = getSheetSafe('muc_in');
   const index = findRowIndex(sheet, r => String(r.id_muc_in) == String(old_id) && String(r.kho) == String(old_kho));
   if (index === -1) throw new Error("Không tìm thấy mực in");
-  
+
+  ensureLoaiMucHeader_(sheet);
   sheet.getRange(index, 2).setValue(new_kho);
   sheet.getRange(index, 4).setValue(ghi_chu || "");
+  sheet.getRange(index, 5).setValue(loai_muc || "");
   
   // Update in sua_muc_in
   const sheetSua = getSheetSafe('sua_muc_in');

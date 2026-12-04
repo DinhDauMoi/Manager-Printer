@@ -203,6 +203,12 @@ function getKhoName(id) {
     return k ? k.ten_kho : id;
 }
 
+// Loại mực của một mã mực (tra từ danh sách mực in chính); mực cũ chưa có loại thì trả ''
+function getLoaiMuc(id_muc_in) {
+    const m = appData.muc_in.find(x => String(x.id_muc_in) === String(id_muc_in));
+    return m ? (m.loai_muc || '') : '';
+}
+
 // Convert any date value to yyyy-MM-dd string safely
 function toDateStr(val) {
     if (!val) return '';
@@ -265,6 +271,7 @@ function renderMucIn() {
         <tr>
             <td>${stt}</td>
             <td><strong>${m.id_muc_in}</strong></td>
+            <td>${m.loai_muc || ''}</td>
             <td>${getKhoName(m.kho)}</td>
             <td>
                 <span class="badge ${m.trang_thai == 0 ? 'badge-success' : 'badge-danger'}" 
@@ -276,11 +283,11 @@ function renderMucIn() {
             <td>
                 <button class="btn btn-sm btn-outline" onclick="showHistoryMuc('${m.id_muc_in}')" title="Lịch sử"><i class="fa-solid fa-clock-rotate-left"></i></button>
                 <button class="btn btn-sm btn-outline" onclick="reportMuc('${m.id_muc_in}', '${m.kho}')" title="Báo bơm/hỏng"><i class="fa-solid fa-tools"></i></button>
-                <button class="btn btn-sm btn-outline" onclick="editMucIn('${m.id_muc_in}', '${m.kho}', '${m.ghi_chu}')"><i class="fa-solid fa-pen"></i></button>
+                <button class="btn btn-sm btn-outline" onclick="editMucIn('${m.id_muc_in}', '${m.kho}', '${m.ghi_chu}', '${m.loai_muc || ''}')"><i class="fa-solid fa-pen"></i></button>
                 <button class="btn btn-sm btn-danger" onclick="deleteMucIn('${m.id_muc_in}', '${m.kho}')"><i class="fa-solid fa-trash"></i></button>
             </td>
         </tr>
-    `, 6);
+    `, 7);
 }
 
 function renderMayIn() {
@@ -377,6 +384,7 @@ function renderDashboard() {
         <tr>
             <td>${stt}</td>
             <td>${m.id_muc_in_sua}</td>
+            <td>${getLoaiMuc(m.id_muc_in_sua)}</td>
             <td>${getKhoName(m.kho)}</td>
             <td>
                  <span class="badge ${m.tinh_trang_muc == 1 ? 'badge-success' : 'badge-danger'}" style="cursor:pointer"
@@ -396,7 +404,7 @@ function renderDashboard() {
                 <button class="btn btn-sm btn-danger" onclick="removeMucBom('${m.id_muc_in_sua}', '${m.kho}')" title="Xóa"><i class="fa-solid fa-trash"></i></button>
             </td>
         </tr>
-    `, 7);
+    `, 8);
 }
 
 function renderBaoCao() {
@@ -450,11 +458,12 @@ function renderStatByDate() {
         <tr>
             <td>${stt}</td>
             <td>${m.id_muc_in_sua}</td>
+            <td>${getLoaiMuc(m.id_muc_in_sua)}</td>
             <td>${getKhoName(m.kho)}</td>
             <td><span class="badge ${m.thay_drum ? 'badge-success' : 'badge-danger'}">${m.thay_drum ? '✅ Đã thay' : '❌ Chưa'}</span></td>
             <td><small>${m.ghi_chu || ''}</small></td>
         </tr>
-    `, 5);
+    `, 6);
 }
 
 // Attach event listener for date picker
@@ -463,6 +472,16 @@ document.getElementById('stat-date').addEventListener('change', renderStatByDate
 // Modals
 function openModal(id) {
     document.getElementById(id).classList.add('active');
+    if (id === 'modal-muc-in') {
+        // Mở form Thêm mới (không phải Sửa): reset form về mặc định
+        // (Loại mực về 6230, Mã nhập lại được) — sửa xong 1 lần trước đó
+        // từng làm ô Mã bị khóa readOnly cho cả lần Thêm sau.
+        if (!document.getElementById('muc-old-id').value) {
+            document.getElementById('form-muc-in').reset();
+            document.getElementById('muc-id').readOnly = false;
+            document.getElementById('modal-muc-title').innerText = 'Thêm Mực In';
+        }
+    }
     if (id === 'modal-muc-in' || id === 'modal-may-in') {
         const selectId = id === 'modal-muc-in' ? 'muc-kho' : 'may-kho';
         document.getElementById(selectId).innerHTML = appData.kho.map(k => `<option value="${k.id}">${k.ten_kho}</option>`).join('');
@@ -504,24 +523,26 @@ function submitMucIn() {
     const id = document.getElementById('muc-id').value;
     const kho = document.getElementById('muc-kho').value;
     const gc = document.getElementById('muc-ghi-chu').value;
+    const loai = document.getElementById('muc-loai').value.trim() || '6230';
 
     if (oldId) {
-        apiCallBackground('cap_nhat_muc_in', { old_id_muc_in: oldId, old_kho: oldKho, kho: kho, ghi_chu: gc }, 'Đã cập nhật mực in!');
+        apiCallBackground('cap_nhat_muc_in', { old_id_muc_in: oldId, old_kho: oldKho, kho: kho, ghi_chu: gc, loai_muc: loai }, 'Đã cập nhật mực in!');
         closeModal('modal-muc-in');
         document.getElementById('form-muc-in').reset();
     } else {
-        apiCallBackground('them_muc_in', { id_muc_in: id, kho, ghi_chu: gc }, 'Đã thêm mực in!');
+        apiCallBackground('them_muc_in', { id_muc_in: id, kho, ghi_chu: gc, loai_muc: loai }, 'Đã thêm mực in!');
         closeModal('modal-muc-in');
         document.getElementById('form-muc-in').reset();
     }
 }
 
-window.editMucIn = (id, kho, gc) => {
+window.editMucIn = (id, kho, gc, loai) => {
     document.getElementById('muc-old-id').value = id;
     document.getElementById('muc-old-kho').value = kho;
     document.getElementById('muc-id').value = id;
     document.getElementById('muc-id').readOnly = true;
     document.getElementById('muc-ghi-chu').value = gc || '';
+    document.getElementById('muc-loai').value = loai || '6230';
     document.getElementById('modal-muc-title').innerText = 'Sửa Mực In';
     openModal('modal-muc-in');
     setTimeout(() => { document.getElementById('muc-kho').value = kho; }, 100);
